@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Marketing Campaign Performance Dashboard - ECharts</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background: #0b1020; color: #e9eef7; }
+  .main-title { text-align: center; color: #e9eef7; margin-top: 20px; margin-bottom: 10px; font-size: 28px; }
+  .container { display: grid; grid-template-rows: auto auto 1fr; gap: 10px; padding: 10px; }
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; background: #121939; padding: 10px; border-radius: 10px; position: sticky; top: 0; z-index: 10; }
+  .filters label { font-size: 12px; color: #bfc7e1; }
+  .filters input, .filters select { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #2a2f55; background: #0f1533; color: #e9eef7; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; }
+  .kpi { background: linear-gradient(160deg, rgba(27, 36, 60, 0.7), rgba(38, 63, 113, 0.7)); padding: 15px; border-radius: 10px; text-align: center; }
+  .kpi-value { font-size: 20px; font-weight: bold; margin-top: 5px; }
+  .kpi-label { font-size: 12px; color: #bfc7e1; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .chart-container { background: #121939; padding: 15px; border-radius: 10px; min-height: 400px; }
+</style>
+</head>
+<body>
+
+<h2 class="main-title">UrbanCart Campaign Performance Dashboard</h2>
+
+<div class="container">
+  <div class="filters">
+    <div class="filter-group">
+      <label for="platform-filter">Platform:</label>
+      <select id="platform-filter">
+        <option value="">All Platforms</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="state-filter">State:</label>
+      <select id="state-filter">
+        <option value="">All States</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="start-date-filter">Start Date:</label>
+      <input type="date" id="start-date-filter" />
+    </div>
+    <div class="filter-group">
+      <label for="end-date-filter">End Date:</label>
+      <input type="date" id="end-date-filter" />
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Total Cost</div>
+      <div class="kpi-value" id="kpi-total-cost"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Impressions</div>
+      <div class="kpi-value" id="kpi-total-impressions"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Clicks</div>
+      <div class="kpi-value" id="kpi-total-clicks"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Conversions</div>
+      <div class="kpi-value" id="kpi-total-conversions"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg. CTR</div>
+      <div class="kpi-value" id="kpi-avg-ctr"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg. CVR</div>
+      <div class="kpi-value" id="kpi-avg-cvr"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg. CPA</div>
+      <div class="kpi-value" id="kpi-avg-cpa"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg. CPM</div>
+      <div class="kpi-value" id="kpi-avg-cpm"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg. ROAS</div>
+      <div class="kpi-value" id="kpi-avg-roas"></div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="chart-container">
+      <div id="chart-spend-over-time" style="height: 100%;"></div>
+    </div>
+    <div class="chart-container">
+      <div id="chart-conversions-over-time" style="height: 100%;"></div>
+    </div>
+    <div class="chart-container">
+      <div id="chart-performance-by-platform" style="height: 100%;"></div>
+    </div>
+    <div class="chart-container">
+      <div id="chart-performance-by-state" style="height: 100%;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.__MARKETING_DATA__ = [{"CampaignID": "CID1", "Platform": "Instagram", "AdStartDate": "24/05/2023", "AdDurationWeeks": 1, "Cost": 294.0, "Impressions": 237846.0, "Clicks": 167.0, "Conversions": 12.0, "ConversionValue": 493.6577178, "State": "Georgia", "CPC": 1.7560338388, "CTR": 0.0702134995, "CVR": 0.071856287425, "CPA": 24.5, "CPM": 1.2360939431, "ROAS": 1.6791078837}, {"CampaignID": "CID2", "Platform": "Instagram", "AdStartDate": "01/01/2023", "AdDurationWeeks": 1, "Cost": 161.0, "Impressions": 121877.0, "Clicks": 183.0, "Conversions": 4.0, "ConversionValue": 219.1892354, "State": "Massachusetts", "CPC": 0.8754295889, "CTR": 0.1501513821, "CVR": 0.021857923496999998, "CPA": 40.25, "CPM": 1.321003963, "ROAS": 1.3614238224}, {"CampaignID": "CID3", "Platform": "YouTube", "AdStartDate": "09/03/2023", "AdDurationWeeks": 1, "Cost": 91.0, "Impressions": 64064.0, "Clicks": 306.0, "Conversions": 20.0, "ConversionValue": 1653.699183, "State": "Arizona", "CPC": 0.2969379795, "CTR": 0.4776473526, "CVR": 0.06535947712399999, "CPA": 4.55, "CPM": 1.4204545455, "ROAS": 18.1725184945}, {"CampaignID": "CID4", "Platform": "Facebook", "AdStartDate": "03/05/2023", "AdDurationWeeks": 1, "Cost": 245.0, "Impressions": 188405.0, "Clicks": 161.0, "Conversions": 8.0, "ConversionValue": 470.9257692, "State": "Illinois", "CPC": 1.5181962677, "CTR": 0.0854542077, "CVR": 0.049689440993999995, "CPA": 30.625, "CPM": 1.300390117, "ROAS": 1.9221459967}, {"CampaignID": "CID5", "Platform": "Twitter", "AdStartDate": "16/03/2023", "AdDurationWeeks": 6, "Cost": 546.0, "Impressions": 431340.0, "Clicks": 343.0, "Conversions": 30.0, "ConversionValue": 674.8569998, "State": "Arizona", "CPC": 1.5872707546, "CTR": 0.0795196365, "CVR": 0.08746355685099999, "CPA": 18.2, "CPM": 1.2658227848, "ROAS": 1.2360018311}, {"CampaignID": "CID6", "Platform": "Twitter", "AdStartDate": "22/03/2023", "AdDurationWeeks": 3, "Cost": 294.0, "Impressions": 274890.0, "Clicks": 520.0, "Conversions": 49.0, "ConversionValue": 3733.201764, "State": "California", "CPC": 0.5648189916, "CTR": 0.1891665757, "CVR": 0.094230769231, "CPA": 6.0, "CPM": 1.0695187166, "ROAS": 12.6979651837}, {"CampaignID": "CID7", "Platform": "YouTube", "AdStartDate": "05/06/2023", "AdDurationWeeks": 4, "Cost": 224.0, "Impressions": 182336.0, "Clicks": 832.0, "Conversions": 30.0, "ConversionValue": 2326.390812, "State": "Massachusetts", "CPC": 0.2691976836, "CTR": 0.4563004563, "CVR": 0.036057692308, "CPA": 7.4666666667, "CPM": 1.2285012285, "ROAS": 10.3856732679}, {"CampaignID": "CID8", "Platform": "YouTube", "AdStartDate": "15/06/2023", "AdDurationWeeks": 5, "Cost": 455.0, "Impressions": 404495.0, "Clicks": 1805.0, "Conversions": 162.0, "ConversionValue": 8744.511296, "State": "Georgia", "CPC": 0.2520237657, "CTR": 0.4462354294, "CVR": 0.08975069252100001, "CPA": 2.8086419753, "CPM": 1.1248593926, "ROAS": 19.2187061451}, {"CampaignID": "CID9", "Platform": "YouTube", "AdStartDate": "17/03/2023", "AdDurationWeeks": 5, "Cost": 455.0, "Impressions": 410410.0, "Clicks": 2520.0, "Conversions": 88.0, "ConversionValue": 8493.684264, "State": "Florida", "CPC": 0.1805305442, "CTR": 0.6140201262, "CVR": 0.034920634921000004, "CPA": 5.1704545455, "CPM": 1.1086474501, "ROAS": 18.6674379429}, {"CampaignID": "CID10", "Platform": "YouTube", "AdStartDate": "11/07/2023", "AdDurationWeeks": 2, "Cost": 210.0, "Impressions": 199710.0, "Clicks": 1404.0, "Conversions": 29.0, "ConversionValue": 1322.499758, "State": "Georgia", "CPC": 0.1495235904, "CTR": 0.7030193781, "CVR": 0.020655270655, "CPA": 7.2413793103, "CPM": 1.0515247108, "ROAS": 6.2976178952}, {"CampaignID": "CID11", "Platform": "Facebook", "AdStartDate": "06/08/2023", "AdDurationWeeks": 6, "Cost": 336.0, "Impressions": 286272.0, "Clicks": 169.0, "Conversions": 16.0, "ConversionValue": 243.2717384, "State": "California", "CPC": 1.9854677854, "CTR": 0.0590347641, "CVR": 0.09467455621299999, "CPA": 21.0, "CPM": 1.1737089202, "ROAS": 0.724023031}, {"CampaignID": "CID12", "Platform": "YouTube", "AdStartDate": "10/05/2023", "AdDurationWeeks": 1, "Cost": 70.0, "Impressions": 62020.0, "Clicks": 251.0, "Conversions": 14.0, "ConversionValue": 1250.008522, "State": "Pennsylvania", "CPC": 0.2781254585, "CTR": 0.4047081587, "CVR": 0.05577689243, "CPA": 5.0, "CPM": 1.1286681716, "ROAS": 17.8572646}, {"CampaignID": "CID13", "Platform": "Twitter", "AdStartDate": "28/05/2023", "AdDurationWeeks": 5, "Cost": 175.0, "Impressions": 163275.0, "Clicks": 245.0, "Conversions": 21.0, "ConversionValue": 662.6851822, "State": "California", "CPC": 0.7121419594, "CTR": 0.1500535906, "CVR": 0.085714285714, "CPA": 8.3333333333, "CPM": 1.0718113612, "ROAS": 3.7867724697}, {"CampaignID": "CID14", "Platform": "YouTube", "AdStartDate": "26/07/2023", "AdDurationWeeks": 3, "Cost": 168.0, "Impressions": 152208.0, "Clicks": 1301.0, "Conversions": 55.0, "ConversionValue": 843.727641, "State": "Arizona", "CPC": 0.1291011035, "CTR": 0.8547513928, "CVR": 0.042275172944, "CPA": 3.0545454545, "CPM": 1.1037527594, "ROAS": 5.0221883393}, {"CampaignID": "CID15", "Platform": "Twitter", "AdStartDate": "24/08/2023", "AdDurationWeeks": 1, "Cost": 196.0, "Impressions": 165032.0, "Clicks": 116.0, "Conversions": 9.0, "ConversionValue": 296.4350922, "State": "Texas", "CPC": 1.6843221698, "CTR": 0.0702893984, "CVR": 0.07758620689699999, "CPA": 21.7777777778, "CPM": 1.1876484561, "ROAS": 1.5124239398}, {"CampaignID": "CID16", "Platform": "Twitter", "AdStartDate": "04/05/2023", "AdDurationWeeks": 6, "Cost": 1008.0, "Impressions": 908208.0, "Clicks": 1484.0, "Conversions": 144.0, "ConversionValue": 12004.02259, "State": "Washington", "CPC": 0.6790345129, "CTR": 0.1633986928, "CVR": 0.097035040431, "CPA": 7.0, "CPM": 1.1098779134, "ROAS": 11.9087525694}, {"CampaignID": "CID17", "Platform": "YouTube", "AdStartDate": "21/02/2023", "AdDurationWeeks": 3, "Cost": 105.0, "Impressions": 76545.0, "Clicks": 719.0, "Conversions": 60.0, "ConversionValue": 783.5993762, "State": "Arizona", "CPC": 0.1459967658, "CTR": 0.9393167418, "CVR": 0.08344923504900001, "CPA": 1.75, "CPM": 1.3717421125, "ROAS": 7.4628512019}, {"CampaignID": "CID18", "Platform": "Facebook", "AdStartDate": "01/06/2023", "AdDurationWeeks": 5, "Cost": 168.0, "Impressions": 134568.0, "Clicks": 134.0, "Conversions": 11.0, "ConversionValue": 732.1503142, "State": "Massachusetts", "CPC": 1.2462465239, "CTR": 0.0995779086, "CVR": 0.082089552239, "CPA": 15.2727272727, "CPM": 1.2484394507, "ROAS": 4.3580375845}, {"CampaignID": "CID19", "Platform": "Instagram", "AdStartDate": "30/03/2023", "AdDurationWeeks": 3, "Cost": 168.0, "Impressions": 155232.0, "Clicks": 121.0, "Conversions": 8.0, "ConversionValue": 621.1377734, "State": "California", "CPC": 1.3780000792, "CTR": 0.0779478458, "CVR": 0.06611570247899999, "CPA": 21.0, "CPM": 1.0822510823, "ROAS": 3.6972486512}, {"CampaignID": "CID20", "Platform": "Twitter", "AdStartDate": "03/05/2023", "AdDurationWeeks": 4, "Cost": 812.0, "Impressions": 582204.0, "Clicks": 664.0, "Conversions": 15.0, "ConversionValue": 313.4271128, "State": "Texas", "CPC": 1.2219303984, "CTR": 0.114049371, "CVR": 0.022590361446, "CPA": 54.1333333333, "CPM": 1.3947001395, "ROAS": 0.3859939813}, {"CampaignID": "CID21", "Platform": "Twitter", "AdStartDate": "27/07/2023", "AdDurationWeeks": 6, "Cost": 525.0, "Impressions": 499800.0, "Clicks": 278.0, "Conversions": 11.0, "ConversionValue": 449.472698, "State": "Arizona", "CPC": 1.885174004, "CTR": 0.0556222489, "CVR": 0.039568345324, "CPA": 47.7272727273, "CPM": 1.0504201681, "ROAS": 0.8561384724}, {"CampaignID": "CID22", "Platform": "Google Ads", "AdStartDate": "14/02/2023", "AdDurationWeeks": 2, "Cost": 252.0, "Impressions": 232848.0, "Clicks": 193.0, "Conversions": 16.0, "ConversionValue": 1039.828048, "State": "Texas", "CPC": 1.3009200869, "CTR": 0.08288669, "CVR": 0.08290155440399999, "CPA": 15.75, "CPM": 1.0822510823, "ROAS": 4.1263017778}, {"CampaignID": "CID23", "Platform": "Google Ads", "AdStartDate": "19/04/2023", "AdDurationWeeks": 2, "Cost": 630.0, "Impressions": 506520.0, "Clicks": 501.0, "Conversions": 12.0, "ConversionValue": 226.320141, "State": "Arizona", "CPC": 1.2554020896, "CTR": 0.0989102109, "CVR": 0.023952095808, "CPA": 52.5, "CPM": 1.2437810945, "ROAS": 0.359238319}, {"CampaignID": "CID24", "Platform": "Facebook", "AdStartDate": "02/05/2023", "AdDurationWeeks": 3, "Cost": 1260.0, "Impressions": 1111320.0, "Clicks": 1988.0, "Conversions": 168.0, "ConversionValue": 7708.17852, "State": "Georgia", "CPC": 0.6335924451, "CTR": 0.1788863694, "CVR": 0.084507042254, "CPA": 7.5, "CPM": 1.1337868481, "ROAS": 6.117602}, {"CampaignID": "CID25", "Platform": "Twitter", "AdStartDate": "08/01/2023", "AdDurationWeeks": 6, "Cost": 420.0, "Impressions": 307860.0, "Clicks": 298.0, "Conversions": 21.0, "ConversionValue": 798.9256474, "State": "Texas", "CPC": 1.4093905289, "CTR": 0.0967972455, "CVR": 0.070469798658, "CPA": 20.0, "CPM": 1.3642564802, "ROAS": 1.9022039224}, {"CampaignID": "CID26", "Platform": "Instagram", "AdStartDate": "12/07/2023", "AdDurationWeeks": 6, "Cost": 1218.0, "Impressions": 876960.0, "Clicks": 661.0, "Conversions": 41.0, "ConversionValue": 3687.756098, "State": "California", "CPC": 1.8410732482, "CTR": 0.0753740193, "CVR": 0.062027231467, "CPA": 29.7073170732, "CPM": 1.3888888889, "ROAS": 3.0277143662}, {"CampaignID": "CID27", "Platform": "Instagram", "AdStartDate": "30/07/2023", "AdDurationWeeks": 6, "Cost": 1470.0, "Impressions": 1126020.0, "Clicks": 801.0, "Conversions": 62.0, "ConversionValue": 1438.107716, "State": "Pennsylvania", "CPC": 1.8345821331, "CTR": 0.0711355038, "CVR": 0.07740324594299999, "CPA": 23.7096774194, "CPM": 1.3054830287, "ROAS": 0.9783045687}, {"CampaignID": "CID28", "Platform": "Twitter", "AdStartDate": "25/08/2023", "AdDurationWeeks": 3, "Cost": 1008.0, "Impressions": 843696.0, "Clicks": 1858.0, "Conversions": 98.0, "ConversionValue": 4811.84732, "State": "Texas", "CPC": 0.5424725215, "CTR": 0.2202215016, "CVR": 0.052744886974999995, "CPA": 10.2857142857, "CPM": 1.1947431302, "ROAS": 4.7736580556}, {"CampaignID": "CID29", "Platform": "Instagram", "AdStartDate": "02/07/2023", "AdDurationWeeks": 1, "Cost": 182.0, "Impressions": 135408.0, "Clicks": 98.0, "Conversions": 8.0, "ConversionValue": 542.7076282, "State": "Washington", "CPC": 1.8559172814, "CTR": 0.0723738627, "CVR": 0.081632653061, "CPA": 22.75, "CPM": 1.3440860215, "ROAS": 2.9819100451}, {"CampaignID": "CID30", "Platform": "Google Ads", "AdStartDate": "22/05/2023", "AdDurationWeeks": 5, "Cost": 910.0, "Impressions": 642460.0, "Clicks": 505.0, "Conversions": 17.0, "ConversionValue": 1667.245592, "State": "Washington", "CPC": 1.8006052665, "CTR": 0.0786041154, "CVR": 0.033663366337, "CPA": 53.5294117647, "CPM": 1.4164305949, "ROAS": 1.8321380132}, {"CampaignID": "CID31", "Platform": "Twitter", "AdStartDate": "03/02/2023", "AdDurationWeeks": 4, "Cost": 756.0, "Impressions": 537516.0, "Clicks": 437.0, "Conversions": 43.0, "ConversionValue": 2992.135094, "State": "California", "CPC": 1.7283181496, "CTR": 0.0812999055, "CVR": 0.098398169336, "CPA": 17.5813953488, "CPM": 1.4064697609, "ROAS": 3.9578506534}, {"CampaignID": "CID32", "Platform": "Facebook", "AdStartDate": "14/07/2023", "AdDurationWeeks": 5, "Cost": 1610.0, "Impressions": 1223600.0, "Clicks": 917.0, "Conversions": 29.0, "ConversionValue": 2298.205132, "State": "California", "CPC": 1.7538484579, "CTR": 0.0749427918, "CVR": 0.031624863686, "CPA": 55.5172413793, "CPM": 1.3157894737, "ROAS": 1.4274566037}, {"CampaignID": "CID33", "Platform": "Facebook", "AdStartDate": "02/08/2023", "AdDurationWeeks": 1, "Cost": 63.0, "Impressions": 62370.0, "Clicks": 80.0, "Conversions": 7.0, "ConversionValue": 645.9561374, "State": "Pennsylvania", "CPC": 0.786077143, "CTR": 0.1282667949, "CVR": 0.0875, "CPA": 9.0, "CPM": 1.0101010101, "ROAS": 10.2532720222}, {"CampaignID": "CID34", "Platform": "Instagram", "AdStartDate": "08/08/2023", "AdDurationWeeks": 2, "Cost": 84.0, "Impressions": 65352.0, "Clicks": 55.0, "Conversions": 3.0, "ConversionValue": 292.2090426, "State": "Washington", "CPC": 1.5101132484, "CTR": 0.0841596279, "CVR": 0.054545454545, "CPA": 28.0, "CPM": 1.2853470437, "ROAS": 3.4786790786}, {"CampaignID": "CID35", "Platform": "Facebook", "AdStartDate": "26/05/2023", "AdDurationWeeks": 6, "Cost": 714.0, "Impressions": 521220.0, "Clicks": 701.0, "Conversions": 54.0, "ConversionValue": 2271.312782, "State": "Texas", "CPC": 1.0177825552, "CTR": 0.134492153, "CVR": 0.07703281027100001, "CPA": 13.2222222222, "CPM": 1.3698630137, "ROAS": 3.1811103389}, {"CampaignID": "CID36", "Platform": "YouTube", "AdStartDate": "01/08/2023", "AdDurationWeeks": 4, "Cost": 490.0, "Impressions": 352800.0, "Clicks": 3882.0, "Conversions": 377.0, "ConversionValue": 4039.551244, "State": "California", "CPC": 0.1261953279, "CTR": 1.1003401361, "CVR": 0.097114889232, "CPA": 1.299734748, "CPM": 1.3888888889, "ROAS": 8.2439821306}, {"CampaignID": "CID37", "Platform": "Instagram", "AdStartDate": "16/07/2023", "AdDurationWeeks": 1, "Cost": 77.0, "Impressions": 76538.0, "Clicks": 56.0, "Conversions": 4.0, "ConversionValue": 118.8686, "State": "Texas", "CPC": 1.3589237095, "CTR": 0.0731662703, "CVR": 0.071428571429, "CPA": 19.25, "CPM": 1.0060362173, "ROAS": 1.5437480519}, {"CampaignID": "CID38", "Platform": "Facebook", "AdStartDate": "13/07/2023", "AdDurationWeeks": 4, "Cost": 1148.0, "Impressions": 849520.0, "Clicks": 755.0, "Conversions": 26.0, "ConversionValue": 1810.643625, "State": "Massachusetts", "CPC": 1.5193318153, "CTR": 0.0888737169, "CVR": 0.034437086092999995, "CPA": 44.1538461538, "CPM": 1.3513513514, "ROAS": 1.5772157012}, {"CampaignID": "CID39", "Platform": "Twitter", "AdStartDate": "09/01/2023", "AdDurationWeeks": 3, "Cost": 378.0, "Impressions": 312228.0, "Clicks": 200.0, "Conversions": 8.0, "ConversionValue": 374.9401382, "State": "New York", "CPC": 1.8865542053, "CTR": 0.0640557541, "CVR": 0.04, "CPA": 47.25, "CPM": 1.210653753, "ROAS": 0.9919051275}, {"CampaignID": "CID40", "Platform": "Google Ads", "AdStartDate": "04/08/2023", "AdDurationWeeks": 5, "Cost": 1365.0, "Impressions": 1287195.0, "Clicks": 749.0, "Conversions": 35.0, "ConversionValue": 870.7023356, "State": "Massachusetts", "CPC": 1.8222845314, "CTR": 0.0581885418, "CVR": 0.046728971963, "CPA": 39.0, "CPM": 1.0604453871, "ROAS": 0.6378771689}, {"CampaignID": "CID41", "Platform": "Instagram", "AdStartDate": "22/04/2023", "AdDurationWeeks": 3, "Cost": 1029.0, "Impressions": 786156.0, "Clicks": 524.0, "Conversions": 14.0, "ConversionValue": 1317.973753, "State": "Georgia", "CPC": 1.9600198205, "CTR": 0.0666534377, "CVR": 0.026717557252, "CPA": 73.5, "CPM": 1.3089005236, "ROAS": 1.2808296919}, {"CampaignID": "CID42", "Platform": "Facebook", "AdStartDate": "04/01/2023", "AdDurationWeeks": 5, "Cost": 1365.0, "Impressions": 1347255.0, "Clicks": 1317.0, "Conversions": 36.0, "ConversionValue": 967.7388274, "State": "Illinois", "CPC": 1.0362157983, "CTR": 0.0977543227, "CVR": 0.027334851936, "CPA": 37.9166666667, "CPM": 1.0131712259, "ROAS": 0.7089661739}, {"CampaignID": "CID43", "Platform": "Google Ads", "AdStartDate": "26/02/2023", "AdDurationWeeks": 4, "Cost": 420.0, "Impressions": 336000.0, "Clicks": 214.0, "Conversions": 5.0, "ConversionValue": 493.0845554, "State": "Illinois", "CPC": 1.9557846355, "CTR": 0.0636904762, "CVR": 0.023364485981, "CPA": 84.0, "CPM": 1.25, "ROAS": 1.1740108462}, {"CampaignID": "CID44", "Platform": "Instagram", "AdStartDate": "20/07/2023", "AdDurationWeeks": 2, "Cost": 322.0, "Impressions": 281428.0, "Clicks": 501.0, "Conversions": 27.0, "ConversionValue": 1060.955873, "State": "Washington", "CPC": 0.6426783006, "CTR": 0.178020666, "CVR": 0.053892215569, "CPA": 11.9259259259, "CPM": 1.1441647597, "ROAS": 3.2948940155}, {"CampaignID": "CID45", "Platform": "Google Ads", "AdStartDate": "29/04/2023", "AdDurationWeeks": 4, "Cost": 1148.0, "Impressions": 909216.0, "Clicks": 758.0, "Conversions": 50.0, "ConversionValue": 3776.772838, "State": "Florida", "CPC": 1.5141042423, "CTR": 0.0833685285, "CVR": 0.065963060686, "CPA": 22.96, "CPM": 1.2626262626, "ROAS": 3.2898718101}, {"CampaignID": "CID46", "Platform": "Instagram", "AdStartDate": "01/08/2023", "AdDurationWeeks": 6, "Cost": 462.0, "Impressions": 440748.0, "Clicks": 265.0, "Conversions": 26.0, "ConversionValue": 631.298568, "State": "California", "CPC": 1.7376153767, "CTR": 0.0601250601, "CVR": 0.09811320754700001, "CPA": 17.7692307692, "CPM": 1.0482180294, "ROAS": 1.3664471169}, {"CampaignID": "CID47", "Platform": "Twitter", "AdStartDate": "18/06/2023", "AdDurationWeeks": 5, "Cost": 560.0, "Impressions": 418320.0, "Clicks": 481.0, "Conversions": 21.0, "ConversionValue": 947.7582692, "State": "Washington", "CPC": 1.1632530831, "CTR": 0.1149837445, "CVR": 0.043659043658999995, "CPA": 26.6666666667, "CPM": 1.3386880857, "ROAS": 1.6924254807}, {"CampaignID": "CID48", "Platform": "Facebook", "AdStartDate": "01/03/2023", "AdDurationWeeks": 4, "Cost": 700.0, "Impressions": 585200.0, "Clicks": 689.0, "Conversions": 52.0, "ConversionValue": 2499.226246, "State": "Pennsylvania", "CPC": 1.0154031604, "CTR": 0.1177375256, "CVR": 0.075471698113, "CPA": 13.4615384615, "CPM": 1.1961722488, "ROAS": 3.5703232086}, {"CampaignID": "CID49", "Platform": "Facebook", "AdStartDate": "14/07/2023", "AdDurationWeeks": 2, "Cost": 70.0, "Impressions": 59990.0, "Clicks": 59.0, "Conversions": 3.0, "ConversionValue": 72.34160152, "State": "Massachusetts", "CPC": 1.1856242902, "CTR": 0.098349725, "CVR": 0.050847457627, "CPA": 23.3333333333, "CPM": 1.1668611435, "ROAS": 1.0334514503}, {"CampaignID": "CID50", "Platform": "Facebook", "AdStartDate": "31/08/2023", "AdDurationWeeks": 5, "Cost": 1680.0, "Impressions": 1464960.0, "Clicks": 2138.0, "Conversions": 151.0, "ConversionValue": 1782.137423, "State": "Pennsylvania", "CPC": 0.7854482087, "CTR": 0.1459425513, "CVR": 0.07062675397599999, "CPA": 11.1258278146, "CPM": 1.1467889908, "ROAS": 1.0607960851}];
+</script>
+
+<script>
+  // Data is loaded from the script tag above
+  const data = window.__MARKETING_DATA__ || [];
+
+  const platformFilter = document.getElementById('platform-filter');
+  const stateFilter = document.getElementById('state-filter');
+  const startDateFilter = document.getElementById('start-date-filter');
+  const endDateFilter = document.getElementById('end-date-filter');
+
+  // --- Helper function to parse DD/MM/YYYY dates safely ---
+  const parseDate = (dateStr) => {
+    if (!dateStr || typeof dateStr !== 'string') return null;
+    const parts = dateStr.split('/');
+    if (parts.length !== 3) return null;
+    // Note: new Date(year, monthIndex, day) - month is 0-indexed
+    const date = new Date(parts[2], parts[1] - 1, parts[0]);
+    // Check if the created date is valid and the components match (e.g., handles "32/01/2023")
+    if (!isNaN(date) && date.getFullYear() == parts[2] && date.getMonth() == (parts[1] - 1) && date.getDate() == parts[0]) {
+      return date;
+    }
+    return null;
+  };
+
+  // --- Initialize Filters and Dates (Robustly) ---
+  if (data.length > 0) {
+    const platforms = [...new Set(data.map(d => d.Platform))].sort();
+    platforms.forEach(p => {
+      const option = document.createElement('option');
+      option.value = p;
+      option.textContent = p;
+      platformFilter.appendChild(option);
+    });
+
+    const states = [...new Set(data.map(d => d.State))].filter(s => s).sort();
+    states.forEach(s => {
+      const option = document.createElement('option');
+      option.value = s;
+      option.textContent = s;
+      stateFilter.appendChild(option);
+    });
+    
+    const allDates = data.map(d => parseDate(d.AdStartDate)).filter(Boolean);
+    if (allDates.length > 0) {
+      const minDate = new Date(Math.min.apply(null, allDates));
+      const maxDate = new Date(Math.max.apply(null, allDates));
+      startDateFilter.valueAsDate = minDate;
+      endDateFilter.valueAsDate = maxDate;
+    }
+  }
+  
+  // --- KPI Calculation ---
+  function updateKPIs(filteredData) {
+    if (filteredData.length === 0) {
+      ['kpi-total-cost', 'kpi-avg-cpa', 'kpi-avg-cpm'].forEach(id => document.getElementById(id).textContent = '$0.00');
+      ['kpi-total-impressions', 'kpi-total-clicks', 'kpi-total-conversions'].forEach(id => document.getElementById(id).textContent = '0');
+      ['kpi-avg-ctr', 'kpi-avg-cvr'].forEach(id => document.getElementById(id).textContent = '0.00%');
+      document.getElementById('kpi-avg-roas').textContent = '0.00';
+      return;
+    }
+    const totalCost = filteredData.reduce((sum, d) => sum + (d.Cost || 0), 0);
+    const totalImpressions = filteredData.reduce((sum, d) => sum + (d.Impressions || 0), 0);
+    const totalClicks = filteredData.reduce((sum, d) => sum + (d.Clicks || 0), 0);
+    const totalConversions = filteredData.reduce((sum, d) => sum + (d.Conversions || 0), 0);
+    const totalConversionValue = filteredData.reduce((sum, d) => sum + (d.ConversionValue || 0), 0);
+    const avgCTR = totalImpressions > 0 ? (totalClicks / totalImpressions) : 0;
+    const avgCVR = totalClicks > 0 ? (totalConversions / totalClicks) : 0;
+    const avgCPA = totalConversions > 0 ? (totalCost / totalConversions) : 0;
+    const avgCPM = totalImpressions > 0 ? (totalCost / totalImpressions * 1000) : 0;
+    const avgROAS = totalCost > 0 ? (totalConversionValue / totalCost) : 0;
+
+    document.getElementById('kpi-total-cost').textContent = `$${totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('kpi-total-impressions').textContent = totalImpressions.toLocaleString();
+    document.getElementById('kpi-total-clicks').textContent = totalClicks.toLocaleString();
+    document.getElementById('kpi-total-conversions').textContent = totalConversions.toLocaleString();
+    document.getElementById('kpi-avg-ctr').textContent = `${(avgCTR * 100).toFixed(2)}%`;
+    document.getElementById('kpi-avg-cvr').textContent = `${(avgCVR * 100).toFixed(2)}%`;
+    document.getElementById('kpi-avg-cpa').textContent = `$${avgCPA.toFixed(2)}`;
+    document.getElementById('kpi-avg-cpm').textContent = `$${avgCPM.toFixed(2)}`;
+    document.getElementById('kpi-avg-roas').textContent = avgROAS.toFixed(2);
+  }
+
+  // --- Chart Rendering ---
+  function initChart(id) {
+    const chartDom = document.getElementById(id);
+    if (!chartDom) return null;
+    let myChart = echarts.getInstanceByDom(chartDom);
+    if (!myChart) myChart = echarts.init(chartDom);
+    return myChart;
+  }
+  
+  const chartInstances = {
+    spend: initChart('chart-spend-over-time'),
+    conversions: initChart('chart-conversions-over-time'),
+    platform: initChart('chart-performance-by-platform'),
+    state: initChart('chart-performance-by-state'),
+  };
+  window.addEventListener('resize', () => Object.values(chartInstances).forEach(chart => chart?.resize()));
+
+  function renderCharts(filteredData) {
+    if (filteredData.length === 0) {
+      Object.values(chartInstances).forEach(chart => chart?.clear());
+      return;
+    }
+    
+    // Time Series Data
+    const timeSeries = {};
+    filteredData.forEach(d => {
+        const dateStr = d.AdStartDate;
+        if (!timeSeries[dateStr]) timeSeries[dateStr] = { Cost: 0, Conversions: 0 };
+        timeSeries[dateStr].Cost += d.Cost || 0;
+        timeSeries[dateStr].Conversions += d.Conversions || 0;
+    });
+    const sortedDates = Object.keys(timeSeries).sort((a,b) => parseDate(a) - parseDate(b));
+    renderLineChart(chartInstances.spend, 'Ad Spend Over Time', sortedDates, sortedDates.map(date => timeSeries[date].Cost));
+    renderLineChart(chartInstances.conversions, 'Conversions Over Time', sortedDates, sortedDates.map(date => timeSeries[date].Conversions), '#00c853');
+
+    // Platform Data
+    const performanceByPlatform = {};
+    filteredData.forEach(d => {
+      if (!performanceByPlatform[d.Platform]) performanceByPlatform[d.Platform] = { Clicks: 0, Impressions: 0, Cost: 0, Conversions: 0 };
+      Object.keys(performanceByPlatform[d.Platform]).forEach(key => performanceByPlatform[d.Platform][key] += d[key] || 0);
+    });
+    const platformData = Object.entries(performanceByPlatform).map(([name, stats]) => ({
+      name,
+      value: stats.Impressions > 0 ? (stats.Clicks / stats.Impressions) * 100 : 0,
+      tooltip: `Cost: $${stats.Cost.toLocaleString(undefined, { maximumFractionDigits: 0 })}\nConversions: ${stats.Conversions.toLocaleString()}`
+    })).sort((a, b) => b.value - a.value);
+    renderBarChart(chartInstances.platform, 'Platform Performance (CTR)', platformData);
+    
+    // State Data
+    const performanceByState = {};
+    filteredData.forEach(d => {
+        if (!d.State) return;
+        if (!performanceByState[d.State]) performanceByState[d.State] = { Cost: 0, Conversions: 0 };
+        performanceByState[d.State].Cost += d.Cost || 0;
+        performanceByState[d.State].Conversions += d.Conversions || 0;
+    });
+    const stateData = Object.entries(performanceByState).map(([name, stats]) => ({
+      name,
+      value: stats.Cost > 0 ? (stats.Conversions / stats.Cost) : 0,
+      tooltip: `Cost: $${stats.Cost.toLocaleString(undefined, { maximumFractionDigits: 0 })}\nConversions: ${stats.Conversions.toLocaleString()}`
+    })).sort((a, b) => a.value - b.value);
+    renderHorizontalBarChart(chartInstances.state, 'Conversions Per State', stateData);
+  }
+
+  function renderLineChart(chart, title, xData, yData, color = '#2d7cff') {
+    if (!chart) return;
+    const option = {
+      title: { text: title, left: 'center', textStyle: { color: '#e9eef7' } },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+      grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+      xAxis: { type: 'category', data: xData, axisLabel: { color: '#bfc7e1' } },
+      yAxis: { type: 'value', axisLabel: { color: '#bfc7e1' }, splitLine: { lineStyle: { color: '#2a2f55' } } },
+      series: [{ name: title.split(' ')[0], type: 'line', smooth: true, data: yData, itemStyle: { color } }]
+    };
+    chart.setOption(option, true);
+  }
+
+  function renderBarChart(chart, title, chartData) {
+    if (!chart) return;
+    const option = {
+      title: { text: title, left: 'center', textStyle: { color: '#e9eef7' } },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: p => `${p[0].name}<br/>${p[0].marker} ${p[0].seriesName}: ${p[0].value.toFixed(2)}%<br/>${chartData.find(d => d.name === p[0].name).tooltip.replace('\n', '<br/>')}` },
+      grid: { left: '3%', right: '4%', bottom: '10%', containLabel: true },
+      xAxis: { type: 'category', data: chartData.map(d => d.name), axisLabel: { color: '#bfc7e1', interval: 0, rotate: 30 } },
+      yAxis: { type: 'value', axisLabel: { color: '#bfc7e1' }, splitLine: { lineStyle: { color: '#2a2f55' } } },
+      series: [{ name: 'CTR', type: 'bar', data: chartData.map(d => d.value), itemStyle: { color: '#2d7cff', borderRadius: [4, 4, 0, 0] } }]
+    };
+    chart.setOption(option, true);
+  }
+
+  function renderHorizontalBarChart(chart, title, chartData) {
+    if (!chart) return;
+    const option = {
+      title: { text: title, left: 'center', textStyle: { color: '#e9eef7' } },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: p => `${p[0].name}<br/>${p[0].marker} ${p[0].seriesName}: ${p[0].value.toFixed(4)}<br/>${chartData.find(d => d.name === p[0].name).tooltip.replace('\n', '<br/>')}`},
+      grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+      xAxis: { type: 'value', axisLabel: { color: '#bfc7e1' }, splitLine: { lineStyle: { color: '#2a2f55' } } },
+      yAxis: { type: 'category', data: chartData.map(d => d.name), axisLabel: { color: '#bfc7e1' } },
+      series: [{ name: 'Conv. per $', type: 'bar', data: chartData.map(d => d.value), itemStyle: { color: '#ffab40', borderRadius: [0, 4, 4, 0] } }]
+    };
+    chart.setOption(option, true);
+  }
+
+  // --- Main Filter Logic ---
+  function applyFilters() {
+    const selectedPlatform = platformFilter.value;
+    const selectedState = stateFilter.value;
+    const selectedStartDate = startDateFilter.valueAsDate;
+    const selectedEndDate = endDateFilter.valueAsDate;
+
+    const filteredData = data.filter(d => {
+      const campaignDate = parseDate(d.AdStartDate);
+      if (!campaignDate) return false;
+      
+      const afterStart = !selectedStartDate || campaignDate.getTime() >= selectedStartDate.getTime();
+      const beforeEnd = !selectedEndDate || campaignDate.getTime() <= selectedEndDate.getTime();
+
+      return (!selectedPlatform || d.Platform === selectedPlatform) &&
+             (!selectedState || d.State === selectedState) &&
+             afterStart && beforeEnd;
+    });
+    updateKPIs(filteredData);
+    renderCharts(filteredData);
+  }
+
+  // --- Initial Setup ---
+  [platformFilter, stateFilter, startDateFilter, endDateFilter].forEach(el => el.addEventListener('change', applyFilters));
+  applyFilters(); // Initial render on page load
+
+</script>
+</body>
+</html>
